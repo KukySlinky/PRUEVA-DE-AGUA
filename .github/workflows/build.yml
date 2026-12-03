@@ -23,7 +23,6 @@ jobs:
           git clone --depth 1 https://github.com/Rinnegatamante/vitaGL.git /tmp/vitaGL
           cd /tmp/vitaGL
           make install
-          cp vitaGL.h $VITASDK/arm-vita-eabi/include/vitaGL.h
           echo "--- Verificando vitaGL.h ---"
           ls -la $VITASDK/arm-vita-eabi/include/vitaGL.h
           ls -la $VITASDK/arm-vita-eabi/lib/libvitaGL.a
