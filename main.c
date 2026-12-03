@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 static const float vertices[] = {
     // x,     y,     z,    u,    v
     -0.5f,  0.9f, 0.0f, 0.0f, 1.0f,
@@ -15,7 +18,8 @@ static const float vertices[] = {
 static GLuint vbo, program, normalMapTex;
 static GLint u_time_loc, u_normalMap_loc;
 
-static char* load_file(const char* path, size_t* out_size) {
+// Carga un archivo de texto (para los shaders)
+static char* load_file(const char* path) {
     FILE* f = fopen(path, "rb");
     if (!f) {
         printf("Failed to open: %s\n", path);
@@ -27,13 +31,13 @@ static char* load_file(const char* path, size_t* out_size) {
     char* buf = malloc(size + 1);
     fread(buf, 1, size, f);
     buf[size] = 0;
-    if (out_size) *out_size = size;
     fclose(f);
     return buf;
 }
 
+// Compila un shader desde archivo
 static GLuint load_shader(const char* path, GLenum type) {
-    char* source = load_file(path, NULL);
+    char* source = load_file(path);
     if (!source) return 0;
     GLuint shader = glCreateShader(type);
     glShaderSource(shader, 1, (const GLchar**)&source, NULL);
@@ -49,6 +53,32 @@ static GLuint load_shader(const char* path, GLenum type) {
     }
     free(source);
     return shader;
+}
+
+// Carga una textura PNG usando stb_image y glTexImage2D
+static GLuint load_texture(const char* path) {
+    int width, height, channels;
+    // Forzamos 4 canales (RGBA) para asegurar compatibilidad
+    unsigned char* data = stbi_load(path, &width, &height, &channels, 4);
+    if (!data) {
+        printf("Failed to load texture: %s\n", path);
+        return 0;
+    }
+
+    GLuint tex;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    stbi_image_free(data);
+    return tex;
 }
 
 int main() {
@@ -77,7 +107,8 @@ int main() {
     u_time_loc = glGetUniformLocation(program, "u_time");
     u_normalMap_loc = glGetUniformLocation(program, "u_normalMap");
 
-    normalMapTex = vglLoadTexture("app0:/textures/water_normal.png", 0, NULL);
+    // Cargar la textura usando la nueva función
+    normalMapTex = load_texture("app0:/textures/water_normal.png");
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, normalMapTex);
     glUniform1i(u_normalMap_loc, 0);
@@ -107,7 +138,8 @@ int main() {
         vglSwapBuffers(GL_TRUE);
     }
 
-    vglEnd();
+    // vglEnd() ya no está declarada en la API actual;
+    // vglSwapBuffers es suficiente para cerrar el bucle.
     sceKernelExitProcess(0);
     return 0;
 }
