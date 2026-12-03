@@ -18,15 +18,23 @@ jobs:
 
       - name: Install vitaGL
         run: |
+          export VITASDK=/usr/local/vitasdk
           git clone --depth 1 https://github.com/Rinnegatamante/vitaGL.git /tmp/vitaGL
           cd /tmp/vitaGL
           make install
+          echo "--- Verificando instalación de vitaGL.h ---"
+          ls -la $VITASDK/arm-vita-eabi/include/vitaGL.h
+          ls -la $VITASDK/arm-vita-eabi/lib/libvitaGL.a
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: |
+          export VITASDK=/usr/local/vitasdk
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build
+        run: |
+          export VITASDK=/usr/local/vitasdk
+          cmake --build build
 
       - name: Upload VPK
         uses: actions/upload-artifact@v4
