@@ -27,6 +27,11 @@ jobs:
           ls -la $VITASDK/arm-vita-eabi/include/vitaGL.h
           ls -la $VITASDK/arm-vita-eabi/lib/libvitaGL.a
 
+      - name: Download stb_image.h
+        run: |
+          curl -L -o stb_image.h https://raw.githubusercontent.com/nothings/stb/master/stb_image.h
+          ls -la stb_image.h
+
       - name: Configure CMake
         run: |
           export VITASDK=/usr/local/vitasdk
