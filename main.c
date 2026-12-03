@@ -18,7 +18,6 @@ static const float vertices[] = {
 static GLuint vbo, program, normalMapTex;
 static GLint u_time_loc, u_normalMap_loc;
 
-// Carga un archivo de texto (para los shaders)
 static char* load_file(const char* path) {
     FILE* f = fopen(path, "rb");
     if (!f) {
@@ -35,7 +34,6 @@ static char* load_file(const char* path) {
     return buf;
 }
 
-// Compila un shader desde archivo
 static GLuint load_shader(const char* path, GLenum type) {
     char* source = load_file(path);
     if (!source) return 0;
@@ -55,10 +53,8 @@ static GLuint load_shader(const char* path, GLenum type) {
     return shader;
 }
 
-// Carga una textura PNG usando stb_image y glTexImage2D
 static GLuint load_texture(const char* path) {
     int width, height, channels;
-    // Forzamos 4 canales (RGBA) para asegurar compatibilidad
     unsigned char* data = stbi_load(path, &width, &height, &channels, 4);
     if (!data) {
         printf("Failed to load texture: %s\n", path);
@@ -68,7 +64,6 @@ static GLuint load_texture(const char* path) {
     GLuint tex;
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
-
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
                  GL_RGBA, GL_UNSIGNED_BYTE, data);
 
@@ -107,7 +102,6 @@ int main() {
     u_time_loc = glGetUniformLocation(program, "u_time");
     u_normalMap_loc = glGetUniformLocation(program, "u_normalMap");
 
-    // Cargar la textura usando la nueva función
     normalMapTex = load_texture("app0:/textures/water_normal.png");
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, normalMapTex);
@@ -138,8 +132,6 @@ int main() {
         vglSwapBuffers(GL_TRUE);
     }
 
-    // vglEnd() ya no está declarada en la API actual;
-    // vglSwapBuffers es suficiente para cerrar el bucle.
     sceKernelExitProcess(0);
     return 0;
 }
