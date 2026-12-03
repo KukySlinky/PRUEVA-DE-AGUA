@@ -16,6 +16,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install vitaGL
+        run: |
+          git clone --depth 1 https://github.com/Rinnegatamante/vitaGL.git /tmp/vitaGL
+          cd /tmp/vitaGL
+          make install
+
       - name: Configure CMake
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
