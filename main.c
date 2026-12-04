@@ -8,11 +8,11 @@
 #include "stb_image.h"
 
 static const float vertices[] = {
-    // x,     y,     z,    u,    v
-    -0.5f,  0.9f, 0.0f, 0.0f, 1.0f,
-    -0.5f, -0.9f, 0.0f, 0.0f, 0.0f,
-     0.5f,  0.9f, 0.0f, 1.0f, 1.0f,
-     0.5f, -0.9f, 0.0f, 1.0f, 0.0f
+    // x,     y,     z,    u,    v   (pantalla completa)
+    -1.0f,  1.0f, 0.0f, 0.0f, 1.0f,
+    -1.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+     1.0f,  1.0f, 0.0f, 1.0f, 1.0f,
+     1.0f, -1.0f, 0.0f, 1.0f, 0.0f
 };
 
 static GLuint vbo, program, normalMapTex;
