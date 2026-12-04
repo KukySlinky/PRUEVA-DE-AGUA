@@ -60,7 +60,7 @@ void main() {
 
         // Bruma en la linea del horizonte
         float haze = 1.0 - smoothstep(0.0, 0.06, depth);
-        color = mix(color, vec3(0.62, 0.78, 0.88), haze);
+        color = mix(color, getSky(vec2(v_uv.x, HORIZON), 0.0), haze);
 
         gl_FragColor = vec4(color, 1.0);
     }
